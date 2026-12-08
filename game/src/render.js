@@ -35,6 +35,17 @@ const DUSK_WASH = 'rgba(255,122,40,0.16)';
 const CROWD_COLORS = ['#ff5d8f', '#ffd166', '#4cc9f0', '#80ed99', '#c77dff', '#ff9f1c', '#f15bb5', '#00f5d4'];
 const FONT = '"Trebuchet MS", "Segoe UI", Verdana, sans-serif';
 
+// Cup-final identity: this match is the Sunset Cup final, and the road
+// that got the Foxes here is printed on the screen. Every themed cup in
+// the band is only a colour; the bracket is the story, and it is the one
+// thing no rival shows.
+const CUP_DARK = '#8a5a00';
+const ROAD = [
+  { tag: 'QUARTER-FINAL · WON', line: 'FOX 3–1 CINDER', live: false },
+  { tag: 'SEMI-FINAL · WON', line: 'FOX 2–0 TIDEPOOL', live: false },
+  { tag: 'FINAL · LIVE', line: 'FOX vs SHK', live: true },
+];
+
 export function createRenderer(canvas, seed = 7) {
   const ctx = canvas.getContext('2d');
   const crowd = buildCrowd(seed);
@@ -322,6 +333,55 @@ export function createRenderer(canvas, seed = 7) {
     }
   }
 
+  // A small gold cup: bowl, handles, stem and base, drawn in the sky
+  // beside the scoreboard so the final reads at thumbnail size.
+  function drawTrophy(cx, cy, s) {
+    ctx.fillStyle = GOLD;
+    ctx.strokeStyle = CUP_DARK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 11 * s, cy - 15 * s);
+    ctx.lineTo(cx + 11 * s, cy - 15 * s);
+    ctx.lineTo(cx + 8 * s, cy + 1 * s);
+    ctx.quadraticCurveTo(cx, cy + 8 * s, cx - 8 * s, cy + 1 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - 12 * s, cy - 8 * s, 5 * s, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 12 * s, cy - 8 * s, 5 * s, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+    ctx.fillRect(cx - 2 * s, cy + 6 * s, 4 * s, 6 * s);
+    ctx.fillRect(cx - 9 * s, cy + 12 * s, 18 * s, 4 * s);
+  }
+
+  // One stop on the road to the cup: a small box with its round, its
+  // result and a gold border when it is the live final.
+  function drawRoadBox(cx, cy, w, h, stop) {
+    roundRect(cx - w / 2, cy - h / 2, w, h, 10);
+    ctx.fillStyle = stop.live ? 'rgba(60,44,8,0.92)' : 'rgba(10,32,20,0.85)';
+    ctx.fill();
+    ctx.strokeStyle = stop.live ? GOLD : 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = stop.live ? 3 : 2;
+    ctx.stroke();
+    text(stop.tag, cx, cy - 10, 11, stop.live ? GOLD : '#cfe3d4', 'bold');
+    text(stop.line, cx, cy + 10, 16, '#ffffff');
+  }
+
+  // A chevron arrow between two road boxes, drawn with strokes so it
+  // needs no special glyph.
+  function drawChevron(x, y, s) {
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 5 * s, y - 8 * s);
+    ctx.lineTo(x + 5 * s, y);
+    ctx.lineTo(x - 5 * s, y + 8 * s);
+    ctx.stroke();
+  }
+
   function drawScoreboard(match) {
     roundRect(400, 22, 480, 56, 14);
     ctx.fillStyle = 'rgba(8,28,18,0.88)';
@@ -334,6 +394,13 @@ export function createRenderer(canvas, seed = 7) {
     text(`${match.score.home} – ${match.score.away}`, 640, 53, 30, '#ffffff');
     text(formatClock(match.clock), 725, 52, 22, GOLD);
     text('SHK', 775, 52, 24, TEAMS.away.shirt, 'bold', 'left');
+    // The occasion, printed in the sky: the cup is named on the left
+    // and gold cups flank the scoreboard, so every frame reads as a
+    // final, not a friendly.
+    text('SUNSET CUP', 110, 42, 16, GOLD, 'bold', 'left');
+    text('FINAL', 110, 64, 13, '#ffffff', 'bold', 'left');
+    drawTrophy(352, 50, 1.15);
+    drawTrophy(928, 50, 1.15);
   }
 
   function drawBottomBar(match) {
@@ -348,7 +415,7 @@ export function createRenderer(canvas, seed = 7) {
       85, 669, 15, '#d8e8dc', 'normal', 'left',
     );
     text('POWER SHOT: hold X, release to strike', 1195, 669, 14, GOLD, 'bold', 'right');
-    text('SUNSET STRIKERS — KICKOFF CUP', 640, 706, 12, '#7fae8c', 'bold', 'center');
+    text('SUNSET CUP · ROAD TO THE FINAL — QF 3–1 CINDER CITY · SF 2–0 TIDEPOOL UTD · FINAL vs SHARKS', 640, 706, 12, '#7fae8c', 'bold', 'center');
   }
 
   function dim(alpha) {
@@ -367,11 +434,16 @@ export function createRenderer(canvas, seed = 7) {
 
   function drawTitle(match) {
     dim(0.55);
-    text('— KICKOFF CUP · SUNSET STADIUM —', 640, 132, 24, GOLD);
+    text('SUNSET CUP · FINAL · SUNSET STADIUM', 640, 130, 28, GOLD);
     text('SUNSET STRIKERS', 640, 205, 76, '#ffffff');
-    text('2 teams · 3 formations · 90 minutes · power shots at dusk', 640, 258, 22, GOLD, 'bold');
-    text('Pick your shape, then outplay the Sharks. Hold X to charge a Power Shot —', 640, 306, 17, '#ffffff', 'normal');
-    text('a full bar bends the ball past the keeper. Sprint with Shift, but mind stamina.', 640, 334, 17, '#ffffff', 'normal');
+    text('Sunset Cup final · 2 teams · 3 formations · 90 minutes · power shots at dusk', 640, 258, 21, GOLD, 'bold');
+    text('Pick your shape, then outplay the Sharks — hold X to charge a Power Shot that bends past the keeper.', 640, 296, 16, '#ffffff', 'normal');
+    // The road to the cup: three stops, the first two won, the last one
+    // live — the bracket is the story no other themed cup shows.
+    const roadCentres = [330, 640, 950];
+    ROAD.forEach((stop, i) => drawRoadBox(roadCentres[i], 344, 250, 46, stop));
+    drawChevron(485, 344, 1);
+    drawChevron(795, 344, 1);
     const centres = [400, 640, 880];
     FORMATION_KEYS.forEach((key, i) => {
       const cx = centres[i];

@@ -1,4 +1,4 @@
-# Sunset Strikers — 5-a-side cup at dusk: 2 teams, 3 formations, 90 minutes, power shots past diving keepers
+# Sunset Strikers — Sunset Cup final: Ember Foxes vs Harbor Sharks, 5-a-side, 3 formations, 90 minutes, power shots at dusk
 
 [![best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/kornztt/best-soccer-game/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
@@ -6,9 +6,11 @@
 
 **Sunset Strikers** is a complete 5-a-side soccer game that runs offline in a
 desktop browser from static files. The Ember Foxes (orange) take on the Harbor
-Sharks (teal) at Sunset Stadium, under a low setting sun that throws long
-shadows across the grass, in front of a crowd that jumps and cheers
-when the ball crosses the line.
+Sharks (teal) in the Sunset Cup final at Sunset Stadium, under a low setting
+sun that throws long shadows across the grass, in front of a crowd that jumps
+and cheers when the ball crosses the line. The Foxes got here the hard way —
+a 3–1 quarter-final over Cinder City and a 2–0 semi-final over Tidepool
+United — and the road to the cup is printed on the screen in every frame.
 
 ## The match
 
