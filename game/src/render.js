@@ -22,6 +22,16 @@ const GREEN_A = '#2b9e4b';
 const GREEN_B = '#279646';
 const INK = '#0d2418';
 const GOLD = '#ffd166';
+// Dusk light: one low sun on the right, so every frame reads as a match
+// played at sunset, not a flat green pitch. The sun warms the right side
+// of the grass and throws long shadows to the lower left.
+const SUN_X = 1080;
+const SUN_Y = 50;
+const SUN_R = 34;
+const SKY_TOP = '#1b1035';
+const SKY_MID = '#8a2f63';
+const SKY_HORIZON = '#ff8a3d';
+const DUSK_WASH = 'rgba(255,122,40,0.16)';
 const CROWD_COLORS = ['#ff5d8f', '#ffd166', '#4cc9f0', '#80ed99', '#c77dff', '#ff9f1c', '#f15bb5', '#00f5d4'];
 const FONT = '"Trebuchet MS", "Segoe UI", Verdana, sans-serif';
 
@@ -62,9 +72,33 @@ export function createRenderer(canvas, seed = 7) {
     ctx.roundRect(x, y, w, h, r);
   }
 
+  // The stadium at dusk: a purple sky falling to an orange horizon band,
+  // one low sun with a glow sitting just above the pitch, and the crowd
+  // as coloured dots in the stands below it.
   function drawStands() {
-    ctx.fillStyle = INK;
+    const sky = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+    sky.addColorStop(0, SKY_TOP);
+    sky.addColorStop(0.07, SKY_MID);
+    sky.addColorStop(0.115, SKY_HORIZON);
+    sky.addColorStop(0.13, '#ff7e2e');
+    sky.addColorStop(0.9, '#1c0b28');
+    sky.addColorStop(1, '#12081e');
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    const glow = ctx.createRadialGradient(SUN_X, SUN_Y, 6, SUN_X, SUN_Y, 130);
+    glow.addColorStop(0, 'rgba(255,190,100,0.65)');
+    glow.addColorStop(0.5, 'rgba(255,140,60,0.22)');
+    glow.addColorStop(1, 'rgba(255,140,60,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(SUN_X - 130, SUN_Y - 130, 260, 260);
+    ctx.fillStyle = '#ffd9a0';
+    ctx.beginPath();
+    ctx.arc(SUN_X, SUN_Y, SUN_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff3d0';
+    ctx.beginPath();
+    ctx.arc(SUN_X, SUN_Y, SUN_R * 0.62, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 1;
     for (const y of [30, 62]) {
@@ -93,6 +127,14 @@ export function createRenderer(canvas, seed = 7) {
       ctx.fillStyle = i % 2 === 0 ? GREEN_A : GREEN_B;
       ctx.fillRect(PITCH.x + i * stripe, PITCH.y, stripe + 1, PITCH.h);
     }
+    // Dusk wash: warm light from the low sun on the right fades across
+    // the grass, so the pitch itself carries the sunset.
+    const wash = ctx.createLinearGradient(PITCH.x, 0, PITCH.x + PITCH.w, 0);
+    wash.addColorStop(0, 'rgba(255,122,40,0)');
+    wash.addColorStop(0.7, 'rgba(255,122,40,0.07)');
+    wash.addColorStop(1, DUSK_WASH);
+    ctx.fillStyle = wash;
+    ctx.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
     ctx.strokeStyle = 'rgba(255,255,255,0.92)';
     ctx.lineWidth = 3;
     ctx.strokeRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
@@ -174,9 +216,11 @@ export function createRenderer(canvas, seed = 7) {
     const all = [...match.teams.away.players, ...match.teams.home.players]
       .sort((a, b) => a.y - b.y);
     for (const p of all) {
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      // Long dusk shadows: the low sun on the right throws every shadow
+      // down to the left, so the light reads on the players too.
+      ctx.fillStyle = 'rgba(0,0,0,0.30)';
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 11, 14, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x - 24, p.y + 10, 26, 5, -0.12, 0, Math.PI * 2);
       ctx.fill();
     }
     for (const p of all) {
@@ -221,7 +265,7 @@ export function createRenderer(canvas, seed = 7) {
     const speed = Math.hypot(b.vx, b.vy);
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath();
-    ctx.ellipse(b.x, b.y + 7, 10 * (1 - Math.min(0.5, lift / 160)), 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(b.x - 16, b.y + 7, 17 * (1 - Math.min(0.5, lift / 160)), 4, -0.12, 0, Math.PI * 2);
     ctx.fill();
     if (speed > 380) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
@@ -322,10 +366,10 @@ export function createRenderer(canvas, seed = 7) {
   }
 
   function drawTitle(match) {
-    dim(0.8);
+    dim(0.55);
     text('— KICKOFF CUP · SUNSET STADIUM —', 640, 132, 24, GOLD);
     text('SUNSET STRIKERS', 640, 205, 76, '#ffffff');
-    text('Ember Foxes vs Harbor Sharks · 5-a-side · 90 minutes, two halves', 640, 258, 22, GOLD, 'bold');
+    text('2 teams · 3 formations · 90 minutes · power shots at dusk', 640, 258, 22, GOLD, 'bold');
     text('Pick your shape, then outplay the Sharks. Hold X to charge a Power Shot —', 640, 306, 17, '#ffffff', 'normal');
     text('a full bar bends the ball past the keeper. Sprint with Shift, but mind stamina.', 640, 334, 17, '#ffffff', 'normal');
     const centres = [400, 640, 880];
@@ -372,7 +416,7 @@ export function createRenderer(canvas, seed = 7) {
   }
 
   function drawFulltime(match) {
-    dim(0.78);
+    dim(0.55);
     panel(320, 230, 640, 190, GOLD);
     text('FULL-TIME', 640, 308, 56, GOLD);
     const homeWin = match.score.home > match.score.away;
